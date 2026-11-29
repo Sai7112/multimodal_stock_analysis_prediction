@@ -1,5 +1,4 @@
-**# Multimodal Stock Market Volatility Prediction**
-
+# **Multimodal Stock Market Volatility Prediction**
 **## About the Project**
 
 This project aims to predict stock market volatility by combining historical market data with financial news. I used an LSTM model to learn patterns from numerical market data and FinBERT to extract meaningful information from financial news.
