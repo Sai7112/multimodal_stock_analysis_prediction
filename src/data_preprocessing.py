@@ -1,6 +1,27 @@
 import pandas as pd
 import yfinance as yf
+import ast
+def clean_headline(value):
 
+    if pd.isna(value):
+        return ""
+
+    value = str(value).strip()
+
+    if value.startswith(("b'", 'b"')):
+        try:
+            decoded = ast.literal_eval(value)
+
+            if isinstance(decoded, bytes):
+                return decoded.decode(
+                    "utf-8",
+                    errors="replace"
+                )
+
+        except (ValueError, SyntaxError):
+            pass
+
+    return value
 def load_raw_data():
 
     # 1. Load financial news dataset
