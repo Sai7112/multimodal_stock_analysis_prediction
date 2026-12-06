@@ -57,10 +57,14 @@ def load_raw_data():
     print("Number of headline columns:", len(headline_cols))
 
     # 5. Combine daily headlines
+    # 5. Clean individual headlines
+    news[headline_cols] = news[headline_cols].apply(
+        lambda col: col.map(clean_headline)
+    )
+    
+    # 6. Combine daily headlines
     news["headline_text"] = (
         news[headline_cols]
-        .fillna("")
-        .astype(str)
         .agg(" ".join, axis=1)
     )
 
