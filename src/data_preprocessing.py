@@ -1,7 +1,6 @@
 import pandas as pd
 import yfinance as yf
 
-
 def load_raw_data():
 
     # 1. Load financial news dataset
@@ -102,3 +101,19 @@ def load_raw_data():
 
     # 9. Return raw datasets
     return prices, news
+
+def load_and_prepare_data():
+
+    from src.feature_engineering import create_features_and_merge
+
+    # 1. Load raw stock and news data
+    prices, news = load_raw_data()
+
+    # 2. Perform feature engineering and merge
+    data, prices, feature_cols = create_features_and_merge(
+        prices,
+        news
+    )
+
+    # 3. Return values expected by the original notebook
+    return data, prices, news, feature_cols
