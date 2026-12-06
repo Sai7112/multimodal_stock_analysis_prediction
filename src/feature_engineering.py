@@ -1,9 +1,17 @@
-  # 3. Feature engineering
-  
+import pandas as pd
+import numpy as np
+
+
+def create_features_and_merge(prices, news):
+
+    # 1. Calculate log returns
+    prices = prices.copy()
+
     prices["log_return"] = np.log(
         prices["close"] / prices["close"].shift(1)
     )
 
+    # 2. Calculate rolling volatility
     prices["volatility_5d"] = (
         prices["log_return"].rolling(5).std()
     )
@@ -16,11 +24,12 @@
         prices["log_return"].rolling(20).std()
     )
 
+    # 3. Volume feature
     prices["volume_feature"] = np.log1p(
         prices["volume"].fillna(0).clip(lower=0)
     )
 
-    # Next-five-day realized volatility target
+    # 4. Next-five-day realized volatility target
     future_sq = pd.concat(
         [
             prices["log_return"].shift(-i).pow(2)
@@ -33,15 +42,14 @@
         future_sq.mean(axis=1)
     )
 
-    # 4. Merge news and stock data
-
+    # 5. Merge news and stock data
     data = prices.merge(
         news.rename(columns={"Date": "date"}),
         on="date",
         how="inner"
     )
 
-    # Numerical feature columns
+    # 6. Numerical feature columns
     feature_cols = [
         "log_return",
         "volatility_5d",
@@ -50,7 +58,7 @@
         "volume_feature"
     ]
 
-    # Handle infinite and missing values
+    # 7. Handle infinite and missing values
     data = data.replace(
         [np.inf, -np.inf], np.nan
     )
@@ -62,7 +70,9 @@
         ]
     ).reset_index(drop=True)
 
+    # 8. Display information
     print("Aligned rows:", len(data))
+
     print(
         "Date range:",
         data["date"].min(),
@@ -80,4 +90,4 @@
         data["headline_text"].str.strip().eq("").sum()
     )
 
-    return data, prices, news, feature_cols
+    return data, prices, feature_cols
