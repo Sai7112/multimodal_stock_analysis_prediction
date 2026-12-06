@@ -50,19 +50,20 @@ The results show a small improvement over the numerical-only LSTM model, suggest
 
 This graph compares actual stock market volatility with predictions from the two LSTM models.
 
-![Actual vs Predicted Volatility](results/actual_vs_predicted.png)
+![Actual vs Predicted Volatility](results/Actual%20vs%20Predicted%20Five-Day_realized_volatility.png)
+
 
 ### **2. Model Performance Comparison**
 
 This graph compares the MAE and RMSE values of all three models.
 
-![Model Performance Comparison](results/model_comparison.png)
+![Model Performance Comparison](results/model_performace.png)
 
 ### **3. Training Loss Comparison**
 
 This graph shows how the training loss changes over 30 epochs for both deep learning models.
 
-![Training Loss Comparison](results/training_loss.png)
+![Training Loss Comparison](results/Training_Loss.png)
 
 ## **Evaluation Metrics**
 
