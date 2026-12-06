@@ -30,7 +30,7 @@ This model combines numerical market data with financial news embeddings. The LS
 
 I also used historical volatility as a baseline to compare the performance of the deep learning models.
 
-##** Model Performance**
+## **Model Performance**
 
 The models were evaluated using Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE).
 
@@ -52,7 +52,7 @@ This graph compares actual stock market volatility with predictions from the two
 
 ![Actual vs Predicted Volatility](results/actual_vs_predicted.png)
 
-###** 2. Model Performance Comparison**
+### **2. Model Performance Comparison**
 
 This graph compares the MAE and RMSE values of all three models.
 
