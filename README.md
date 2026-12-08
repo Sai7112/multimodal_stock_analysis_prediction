@@ -1,35 +1,41 @@
-# **Multimodal Stock Market Volatility Prediction Using LSTM and FinBERT**
+# Multimodal Stock Market Volatility Prediction Using LSTM and FinBERT
 
 ## About the Project
 
-This project explores stock market volatility prediction by combining historical market data with financial news.
+This project investigates stock market volatility prediction by combining historical financial market data with financial news headlines.
 
-It uses Long Short-Term Memory (LSTM) networks to learn temporal patterns from numerical market features and FinBERT to generate contextual embeddings from financial news headlines.
+It uses Long Short-Term Memory (LSTM) networks to learn temporal patterns from numerical market features and FinBERT to generate contextual embeddings from financial news.
 
 The objective is to investigate whether combining numerical market information with financial news representations can improve future volatility prediction compared with numerical-only approaches.
 
-The experiments use historical Dow Jones Industrial Average (DJIA) market data and financial news headlines.
+The experiments use historical Dow Jones Industrial Average (DJIA) market data and corresponding financial news headlines.
 
 ## Project Objectives
 
 - Analyze historical stock market data.
 - Calculate log returns and rolling volatility features.
-- Extract financial news representations using FinBERT.
+- Extract contextual financial news representations using FinBERT.
 - Develop numerical-only and multimodal LSTM models.
-- Compare different modelling approaches using evaluation metrics.
+- Predict five-day realized volatility.
+- Compare model performance using MAE and RMSE.
 - Investigate the contribution of financial news embeddings to volatility prediction.
 
 ## Methodology
 
 The project follows these main stages:
 
-1. **Data Collection:** Collect historical DJIA market data and corresponding financial news headlines.
+1. **Data Collection:** Collect historical DJIA market data and financial news headlines.
 2. **Data Preprocessing:** Clean and align market data and news records by date.
 3. **Feature Engineering:** Calculate log returns, rolling volatility and volume-related features.
 4. **News Representation:** Generate 768-dimensional contextual embeddings using FinBERT.
-5. **Sequence Preparation:** Construct sequences using a 10-day historical window.
-6. **Model Training:** Train numerical-only and multimodal LSTM models.
-7. **Evaluation:** Compare model predictions using MAE, MSE, RMSE and R².
+5. **Sequence Preparation:** Construct sequences using a 20-day historical window.
+6. **Data Splitting:** Divide the dataset chronologically into training and testing sets.
+7. **Model Training:** Train numerical-only and multimodal LSTM models.
+8. **Evaluation:** Compare predictions using MAE and RMSE.
+
+## Dataset and Features
+
+The experiments use historical DJIA market data and financial news headlines.
 
 ### Numerical Features
 
@@ -41,34 +47,46 @@ The following five numerical features are used:
 - 20-Day Rolling Volatility
 - Volume Feature
 
-### Multimodal Feature Representation
+### Target Variable
+
+The target variable is five-day realized volatility, calculated using the next five daily log returns.
+
+### Financial News Representation
+
+FinBERT converts financial news headlines into contextual embeddings.
+
+- Model: ProsusAI/finbert
+- Embedding dimension: 768
+- Representation: CLS token embedding
+
+### Multimodal Input
 
 The multimodal model combines:
 
-- 5 numerical market features.
-- 768-dimensional FinBERT news embeddings.
+- 5 numerical market features
+- 768-dimensional FinBERT news embeddings
 
-This produces a combined feature representation of 773 dimensions per time step.
+The numerical and textual representations are processed through separate branches before being combined in the multimodal architecture.
 
 ## Models Used
 
-### 1. Mean Baseline
+### 1. Numerical LSTM
 
-A simple baseline that predicts the arithmetic mean of the training-set volatility values for every test observation.
+- Uses historical numerical market features.
+- Learns temporal patterns through an LSTM network.
+- Predicts future volatility using numerical information only.
 
-### 2. Numerical LSTM
+### 2. Multimodal LSTM + FinBERT
 
-Uses historical numerical market features to learn temporal patterns and predict future volatility.
+- Combines numerical market features with financial news embeddings.
+- Uses an LSTM branch for numerical time-series information.
+- Uses a dense neural network branch for FinBERT embeddings.
+- Combines both representations through a fusion network to predict volatility.
 
-### 3. Multimodal LSTM + FinBERT
+### 3. Historical Volatility Baseline
 
-Combines numerical market features with contextual financial news embeddings.
-
-FinBERT extracts contextual representations from financial headlines, while the LSTM learns temporal patterns from the combined feature sequences.
-
-### 4. Weighted Multimodal LSTM
-
-An additional experiment that applies higher training weights to high-volatility observations to investigate whether emphasizing extreme volatility improves prediction performance.
+- Uses historical volatility as a reference prediction.
+- Provides a simple benchmark for evaluating the trained models.
 
 ## Model Architecture
 
@@ -76,69 +94,75 @@ An additional experiment that applies higher training weights to high-volatility
 |---|---|
 | Numerical input features | 5 |
 | FinBERT embedding dimensions | 768 |
-| Multimodal input features | 773 |
-| Sequence length | 10 |
-| LSTM units | 64 |
+| Sequence length | 20 days |
+| Numerical LSTM hidden units | 32 |
+| Text projection layer | 64 neurons |
+| Fusion layer | 32 neurons |
 | Dropout | 0.2 |
-| Dense layer | 32 neurons |
 | Output layer | 1 neuron |
 | Optimizer | Adam |
+| Learning rate | 0.001 |
 | Loss function | Mean Squared Error |
+| Training epochs | 30 |
+| Batch size | 32 |
 
-## Model Performance
+## Experimental Results
 
-The models were evaluated on the test dataset containing 299 observations.
+The dataset was divided chronologically into training and testing sets.
 
-| Model | MAE | MSE | RMSE | R² |
-|---|---:|---:|---:|---:|
-| Mean Baseline | 0.004184 | 0.000026 | 0.005059 | -0.185330 |
-| Numerical LSTM | 0.003014 | 0.000022 | 0.004664 | -0.007537 |
-| **Multimodal LSTM + FinBERT** | **0.002810** | **0.000019** | **0.004314** | **0.138346** |
-| Weighted Multimodal LSTM | 0.003172 | 0.000023 | 0.004810 | -0.071310 |
+The final test dataset contains 398 observations.
+
+### Model Performance
+
+| Model | MAE | RMSE |
+|---|---:|---:|
+| Numerical LSTM | 0.002750 | 0.004111 |
+| Multimodal LSTM + FinBERT | 0.002996 | 0.004309 |
+| Historical Volatility Baseline | 0.003374 | 0.004660 |
 
 ### Results and Observations
 
-- Multimodal LSTM + FinBERT achieved the lowest MAE and RMSE among the evaluated models.
-- The multimodal model performed better than the numerical-only LSTM on all four reported metrics.
-- The weighted multimodal experiment did not improve prediction performance.
-- The multimodal model achieved a positive R² of approximately 0.138, indicating modest explanatory performance.
-- The model captures some general volatility patterns but struggles with sudden market movements and extreme volatility spikes.
+- The Numerical LSTM achieved the lowest MAE and RMSE.
+- The Multimodal LSTM + FinBERT outperformed the historical volatility baseline.
+- The multimodal model did not outperform the numerical-only LSTM on the test dataset.
+- The multimodal model achieved lower training loss, but its test performance was slightly worse than the numerical-only model.
+- Both trained models showed difficulty capturing sudden volatility spikes.
 
-These findings suggest that financial news embeddings may provide additional predictive information. However, further validation is necessary before drawing strong conclusions about their general effectiveness.
+These findings indicate that incorporating financial news embeddings is a promising approach to investigate, but the current experiment does not demonstrate an improvement over the numerical-only LSTM.
+
+Further experiments and validation are necessary to understand the contribution of financial news information.
 
 ## Visualizations
 
 ### 1. Actual vs Predicted Volatility
 
-Compares actual five-day realized volatility with predictions from the Multimodal LSTM + FinBERT model.
+Compares actual five-day realized volatility with predictions from the numerical LSTM and multimodal LSTM models.
 
 ![Actual vs Predicted Volatility](results/Actual%20vs%20Predicted%20Five-Day_realized_volatilityy.png)
 
 ### 2. Model Performance Comparison
 
-Compares MAE and RMSE across the evaluated models.
+Compares MAE and RMSE across the three evaluated approaches.
 
 ![Model Performance Comparison](results/model_performance_compariison.png)
 
-### 3. Training and Validation Loss
+### 3. Training Loss Comparison
 
-Shows the training and validation loss during model training.
+Shows the training loss of the numerical LSTM and multimodal LSTM models across training epochs.
 
-![Training Loss](results/Training_Loss.png)
+![Training Loss Comparison](results/Training_Loss.png)
 
 ## Evaluation Metrics
 
 - **Mean Absolute Error (MAE):** Measures the average absolute difference between actual and predicted values.
-- **Mean Squared Error (MSE):** Measures the average squared prediction error.
 - **Root Mean Squared Error (RMSE):** Measures prediction error while penalizing larger errors more heavily.
-- **R-squared (R²):** Measures how much variation in the target variable is explained by the model relative to a mean baseline.
 
-Lower MAE, MSE and RMSE values indicate better performance. Higher R² values generally indicate better explanatory performance.
+Lower MAE and RMSE values indicate better prediction performance.
 
 ## Technologies Used
 
 - Python
-- TensorFlow / Keras
+- PyTorch
 - NumPy
 - Pandas
 - Scikit-learn
@@ -161,17 +185,11 @@ multimodal_stock_analysis_prediction/
 │   ├── training.py
 │   └── evaluation.py
 │
-├── artifacts/
-│   └── finbert_embeddings.npy
-│
 ├── results/
-│   ├── model_metrics.csv
-│   ├── model_performance.png
-│   ├── actual_vs_predicted_volatility.png
+│   ├── Actual vs Predicted Five-Day_realized_volatilityy.png
+│   ├── model_performance_compariison.png
 │   └── Training_Loss.png
 │
-├── best_numerical_lstm.keras
-├── best_multimodal_lstm.keras
 ├── Multi_Modal_Stock_prediction_.ipynb
 ├── requirements.txt
 ├── .gitignore
@@ -182,22 +200,25 @@ multimodal_stock_analysis_prediction/
 
 - Experiment with attention-based multimodal fusion.
 - Explore Transformer-based time-series architectures.
-- Investigate different financial news embedding strategies.
+- Investigate alternative financial news embedding strategies.
 - Evaluate the model across different financial markets.
-- Perform walk-forward validation and test on an untouched holdout dataset.
-- Improve the prediction of extreme volatility events.
-- Explore additional market indicators and financial features.
+- Perform walk-forward validation.
+- Improve prediction performance during extreme volatility events.
+- Explore additional technical indicators and financial features.
+- Investigate strategies to improve multimodal model generalization.
 
 ## Limitations
 
 - The dataset covers a limited historical period.
 - Financial market behaviour can change over time.
 - Sudden volatility spikes remain difficult to predict.
-- The test set has been used for multiple exploratory comparisons, so the reported results should not be considered an independent final validation.
-- Further testing is required to establish generalization to unseen market conditions.
+- FinBERT embeddings are precomputed and are not fine-tuned during LSTM training.
+- Further validation is required to establish generalization to unseen market conditions.
 
 ## Conclusion
 
-This project investigates a multimodal approach to stock market volatility prediction using historical market features, LSTM networks and FinBERT embeddings.
+This project investigates a multimodal approach to stock market volatility prediction using historical market features, LSTM networks and FinBERT financial news embeddings.
 
-Among the evaluated checkpoints, Multimodal LSTM + FinBERT achieved the best overall test metrics. The results provide an encouraging initial indication that combining financial news representations with numerical market information can be useful, although additional validation and experimentation are necessary.
+The experimental results show that the numerical-only LSTM achieved better test performance than the multimodal model in the current implementation. However, the multimodal model performed better than the historical volatility baseline.
+
+The project provides an experimental framework for investigating how financial news representations can be combined with numerical time-series information for stock market volatility prediction.
