@@ -36,3 +36,6 @@ checkpoints/
 *.pth
 *.pt
 *.h5
+
+# Experimental model
+best_weighted_multimodal_lstm.keras
