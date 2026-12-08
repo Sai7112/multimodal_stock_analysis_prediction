@@ -112,13 +112,13 @@ These findings suggest that financial news embeddings may provide additional pre
 
 Compares actual five-day realized volatility with predictions from the Multimodal LSTM + FinBERT model.
 
-![Actual vs Predicted Volatility](results/actual_vs_predicted_volatility.png)
+![Actual vs Predicted Volatility](results/Actual%20vs%20Predicted%20Five-Day_realized_volatilityy.png)
 
 ### 2. Model Performance Comparison
 
 Compares MAE and RMSE across the evaluated models.
 
-![Model Performance Comparison](results/model_performance.png)
+![Model Performance Comparison](results/model_performance_compariison.png)
 
 ### 3. Training and Validation Loss
 
