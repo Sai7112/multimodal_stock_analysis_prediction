@@ -20,6 +20,15 @@ The experiments use historical Dow Jones Industrial Average (DJIA) market data a
 - Compare model performance using MAE and RMSE.
 - Investigate the contribution of financial news embeddings to volatility prediction.
 
+## Dataset Sources
+
+The project uses two data sources:
+
+1. **Historical DJIA market data:** Downloaded using Yahoo Finance through the `yfinance` library.
+2. **Financial news headlines:** [Daily News for Stock Market Prediction dataset](https://github.com/ShravanChintha/Stock-Market-prediction-using-daily-news-headlines).
+
+The market data and financial news records are aligned by date.
+
 ## Methodology
 
 The project follows these main stages:
@@ -34,8 +43,6 @@ The project follows these main stages:
 8. **Evaluation:** Compare predictions using MAE and RMSE.
 
 ## Dataset and Features
-
-The experiments use historical DJIA market data and financial news headlines.
 
 ### Numerical Features
 
@@ -55,7 +62,7 @@ The target variable is five-day realized volatility, calculated using the next f
 
 FinBERT converts financial news headlines into contextual embeddings.
 
-- Model: ProsusAI/finbert
+- Model: `ProsusAI/finbert`
 - Embedding dimension: 768
 - Representation: CLS token embedding
 
@@ -110,13 +117,13 @@ The numerical and textual representations are processed through separate branche
 
 The dataset was divided chronologically into training and testing sets.
 
-The final test dataset contains 398 observations.
+The final test dataset contains **398 observations**.
 
 ### Model Performance
 
 | Model | MAE | RMSE |
 |---|---:|---:|
-| Numerical LSTM | 0.002750 | 0.004111 |
+| Numerical LSTM | **0.002750** | **0.004111** |
 | Multimodal LSTM + FinBERT | 0.002996 | 0.004309 |
 | Historical Volatility Baseline | 0.003374 | 0.004660 |
 
@@ -196,6 +203,36 @@ multimodal_stock_analysis_prediction/
 └── README.md
 ```
 
+## Installation and Setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/SAI7112/multimodal_stock_analysis_prediction.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd multimodal_stock_analysis_prediction
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## How to Run
+
+1. Open the repository's `Multi_Modal_Stock_prediction_.ipynb` notebook.
+2. Launch it using Google Colab or Jupyter Notebook.
+3. Install the required dependencies if they are not already installed.
+4. Execute the notebook cells in their intended order.
+5. The pipeline performs data preprocessing, feature engineering, FinBERT embedding generation, model training and evaluation.
+
+The first FinBERT execution requires downloading the pretrained model. Generated embeddings can be cached for subsequent runs.
+
 ## Future Improvements
 
 - Experiment with attention-based multimodal fusion.
@@ -205,20 +242,4 @@ multimodal_stock_analysis_prediction/
 - Perform walk-forward validation.
 - Improve prediction performance during extreme volatility events.
 - Explore additional technical indicators and financial features.
-- Investigate strategies to improve multimodal model generalization.
-
-## Limitations
-
-- The dataset covers a limited historical period.
-- Financial market behaviour can change over time.
-- Sudden volatility spikes remain difficult to predict.
-- FinBERT embeddings are precomputed and are not fine-tuned during LSTM training.
-- Further validation is required to establish generalization to unseen market conditions.
-
-## Conclusion
-
-This project investigates a multimodal approach to stock market volatility prediction using historical market features, LSTM networks and FinBERT financial news embeddings.
-
-The experimental results show that the numerical-only LSTM achieved better test performance than the multimodal model in the current implementation. However, the multimodal model performed better than the historical volatility baseline.
-
-The project provides an experimental framework for investigating how financial news representations can be combined with numerical time-series information for stock market volatility prediction.
+- Investigate strategies
